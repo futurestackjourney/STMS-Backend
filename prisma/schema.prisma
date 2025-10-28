@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ComplaintStatus {
+  IN_PROCESS
+  RESOLVED
+}
+
+enum EmergencyStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id               String      @id @default(cuid())
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  firstName        String
+  lastName         String
+  email            String      @unique
+  passwordHash     String
+  contactNumber    String
+  identityProof    String
+  address          String
+
+  role             Role        @default(USER)
+  status           UserStatus  @default(PENDING)
+
+  registrationId   String      @default(uuid()) @unique   // ✅ fixed
+  publicUserId16   String?     @unique
+
+  // relations
+  complaints       Complaint[]
+  feedbacks        Feedback[]
+  emergencies      EmergencyHelp[]
+  refreshTokens    RefreshToken[]
+  systemNotifications SystemNotification[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  title       String
+  location    String
+  dateTime    DateTime
+  description String
+}
+
+model Complaint {
+  id          String          @id @default(cuid())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  category    String
+  title       String
+  description String
+  status      ComplaintStatus @default(IN_PROCESS)
+
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmergencyHelp {
+  id          String          @id @default(cuid())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  location    String
+  description String
+  status      EmergencyStatus @default(PENDING)
+
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Feedback {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+
+  description String
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+
+model SystemNotification {
+  id        String   @id @default(uuid())
+  message   String
+  type      String
+  link      String?   // URL or route to redirect when clicked
+  read      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+

@@ -1,0 +1,24 @@
+{
+  "target": "ES2020",
+  "module": "CommonJS",
+  "rootDir": "src",
+  "outDir": "dist",
+  "esModuleInterop": true,
+  "strict": true
+}
+
+// {
+//   "compilerOptions": {
+//     "target": "ES2020",
+//     "module": "CommonJS",
+//     "rootDir": "src",
+//     "outDir": "dist",
+//     "esModuleInterop": true,
+//     "strict": true,
+//     "skipLibCheck": true,
+//     "resolveJsonModule": true,
+//     "moduleResolution": "node"
+//   },
+//   "include": ["src"],
+//   "exclude": ["node_modules", "dist"]
+// }
